@@ -1,9 +1,23 @@
 import YahooFantasy from "yahoo-fantasy";
 import { storage } from "./storage";
 
-const REDIRECT_URI = process.env.NODE_ENV === 'production' 
-  ? process.env.YAHOO_REDIRECT_URI || 'https://your-app.replit.app/api/auth/yahoo/callback'
-  : 'http://localhost:5000/api/auth/yahoo/callback';
+// Get redirect URI from environment or construct from Replit domain
+const getRedirectUri = () => {
+  if (process.env.YAHOO_REDIRECT_URI) {
+    return process.env.YAHOO_REDIRECT_URI;
+  }
+  
+  // In Replit, use the REPLIT_DOMAINS environment variable
+  if (process.env.REPLIT_DOMAINS) {
+    const domain = process.env.REPLIT_DOMAINS.split(',')[0];
+    return `https://${domain}/api/auth/yahoo/callback`;
+  }
+  
+  // Fallback to localhost for local development
+  return 'http://localhost:5000/api/auth/yahoo/callback';
+};
+
+const REDIRECT_URI = getRedirectUri();
 
 let yahooInstance: any = null;
 

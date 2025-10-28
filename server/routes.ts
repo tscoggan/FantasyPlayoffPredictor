@@ -27,12 +27,43 @@ export async function registerRoutes(app: Express): Promise<Server> {
     })
   );
 
+  // Helper endpoint to show OAuth setup info
+  app.get("/api/auth/setup-info", (req, res) => {
+    const redirectUri = process.env.YAHOO_REDIRECT_URI || 
+      (process.env.REPLIT_DOMAINS 
+        ? `https://${process.env.REPLIT_DOMAINS.split(',')[0]}/api/auth/yahoo/callback`
+        : 'http://localhost:5000/api/auth/yahoo/callback');
+    
+    res.json({
+      redirectUri,
+      hasClientId: !!process.env.YAHOO_CLIENT_ID,
+      hasClientSecret: !!process.env.YAHOO_CLIENT_SECRET,
+      isConfigured: !!(process.env.YAHOO_CLIENT_ID && process.env.YAHOO_CLIENT_SECRET),
+      setupInstructions: {
+        step1: "Go to https://developer.yahoo.com/apps/",
+        step2: "Create a new app or select existing app",
+        step3: `Add this redirect URI: ${redirectUri}`,
+        step4: "Copy Client ID and Client Secret",
+        step5: "Set YAHOO_CLIENT_ID and YAHOO_CLIENT_SECRET environment variables in Replit Secrets"
+      }
+    });
+  });
+
   // Yahoo OAuth routes
   app.get("/api/auth/yahoo", (req, res) => {
     try {
+      if (!process.env.YAHOO_CLIENT_ID || !process.env.YAHOO_CLIENT_SECRET) {
+        return res.status(500).json({ 
+          error: "Yahoo OAuth not configured",
+          message: "Please set YAHOO_CLIENT_ID and YAHOO_CLIENT_SECRET environment variables. Visit /api/auth/setup-info for instructions."
+        });
+      }
+      
       const yf = getYahooClient();
+      console.log("[OAuth] Initiating Yahoo OAuth flow");
       yf.auth(res);
     } catch (error: any) {
+      console.error("[OAuth] Error initiating auth:", error);
       res.status(500).json({ error: error.message });
     }
   });

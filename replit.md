@@ -8,6 +8,16 @@ A web application that calculates playoff probabilities for Yahoo Fantasy Footba
 
 Preferred communication style: Simple, everyday language.
 
+## Recent Changes
+
+### October 28, 2025
+- **Fixed playoff team count detection**: Now correctly reads `num_playoff_teams` from Yahoo league settings instead of assuming 6 teams
+- **Upgraded Monte Carlo simulation**: Replaced 50/50 coin flip with team strength-based predictions using win percentage and points differential
+- **Implemented token refresh**: Added automatic OAuth token refresh to prevent session expiration during long-running sessions
+- **Fixed Replit redirect URI**: Configured OAuth to use actual Replit domain instead of localhost
+- **Added setup helper endpoint**: Created `/api/auth/setup-info` to help users configure Yahoo OAuth credentials
+- **Created SETUP.md**: Comprehensive guide for Yahoo Developer app configuration
+
 ## System Architecture
 
 ### Frontend Architecture
