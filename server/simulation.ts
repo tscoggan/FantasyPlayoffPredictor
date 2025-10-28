@@ -1,5 +1,6 @@
 import type { Team } from "@shared/schema";
 import type { TeamProbability, TeamScenarios } from "@shared/schema";
+import type { YahooMatchup } from "./yahoo";
 
 interface SimulationResult {
   probabilities: TeamProbability[];
@@ -9,6 +10,7 @@ interface SimulationResult {
 export function runPlayoffSimulation(
   teams: Team[],
   currentWeek: number,
+  remainingMatchups: YahooMatchup[],
   totalWeeks: number = 14,
   playoffSpots: number = 6,
   numSimulations: number = 10000
@@ -49,49 +51,40 @@ export function runPlayoffSimulation(
       simPointsFor: t.pointsFor,
     }));
 
-    // Simulate remaining games
-    // Create matchups (simplified: round-robin style)
-    for (let week = 0; week < remainingWeeks; week++) {
-      // Shuffle teams for this week's matchups
-      const shuffled = [...simTeams].sort(() => Math.random() - 0.5);
-      
-      // Pair teams for head-to-head matchups
-      for (let i = 0; i < shuffled.length; i += 2) {
-        if (i + 1 >= shuffled.length) {
-          // Odd number of teams, this team gets a bye or plays league average
-          const team = shuffled[i];
-          const winChance = teamStrength[team.teamKey];
-          if (Math.random() < winChance) {
-            team.simWins++;
-            team.simPointsFor += team.pointsFor / (team.wins + team.losses || 1);
-          } else {
-            team.simLosses++;
-            team.simPointsFor += (team.pointsFor / (team.wins + team.losses || 1)) * 0.9;
-          }
-        } else {
-          const team1 = shuffled[i];
-          const team2 = shuffled[i + 1];
-          
-          // Calculate win probability based on relative strength
-          const strength1 = teamStrength[team1.teamKey];
-          const strength2 = teamStrength[team2.teamKey];
-          const team1WinProb = strength1 / (strength1 + strength2);
-          
-          // Determine winner
-          const team1Wins = Math.random() < team1WinProb;
-          
-          if (team1Wins) {
-            team1.simWins++;
-            team2.simLosses++;
-            team1.simPointsFor += team1.pointsFor / (team1.wins + team1.losses || 1);
-            team2.simPointsFor += (team2.pointsFor / (team2.wins + team2.losses || 1)) * 0.9;
-          } else {
-            team2.simWins++;
-            team1.simLosses++;
-            team2.simPointsFor += team2.pointsFor / (team2.wins + team2.losses || 1);
-            team1.simPointsFor += (team1.pointsFor / (team1.wins + team1.losses || 1)) * 0.9;
-          }
-        }
+    // Simulate remaining games using actual schedule matchups
+    for (const matchup of remainingMatchups) {
+      // Skip completed matchups
+      if (matchup.isComplete) {
+        continue;
+      }
+
+      // Find the teams in this matchup
+      const team1 = simTeams.find(t => t.teamKey === matchup.team1Key);
+      const team2 = simTeams.find(t => t.teamKey === matchup.team2Key);
+
+      if (!team1 || !team2) {
+        console.warn(`Could not find teams for matchup: ${matchup.team1Key} vs ${matchup.team2Key}`);
+        continue;
+      }
+
+      // Calculate win probability based on relative team strength
+      const strength1 = teamStrength[team1.teamKey];
+      const strength2 = teamStrength[team2.teamKey];
+      const team1WinProb = strength1 / (strength1 + strength2);
+
+      // Determine winner probabilistically
+      const team1Wins = Math.random() < team1WinProb;
+
+      if (team1Wins) {
+        team1.simWins++;
+        team2.simLosses++;
+        team1.simPointsFor += team1.pointsFor / (team1.wins + team1.losses || 1);
+        team2.simPointsFor += (team2.pointsFor / (team2.wins + team2.losses || 1)) * 0.9;
+      } else {
+        team2.simWins++;
+        team1.simLosses++;
+        team2.simPointsFor += team2.pointsFor / (team2.wins + team2.losses || 1);
+        team1.simPointsFor += (team1.pointsFor / (team1.wins + team1.losses || 1)) * 0.9;
       }
     }
 

@@ -195,3 +195,94 @@ export async function fetchUserLeagues(yf: any, season: number = 2024): Promise<
     });
   });
 }
+
+export interface YahooMatchup {
+  week: number;
+  team1Key: string;
+  team2Key: string;
+  team1Score?: number;
+  team2Score?: number;
+  isComplete: boolean;
+}
+
+export async function fetchLeagueSchedule(
+  yf: any, 
+  leagueKey: string, 
+  startWeek: number, 
+  endWeek: number
+): Promise<YahooMatchup[]> {
+  const matchups: YahooMatchup[] = [];
+  
+  // Fetch scoreboard for each week
+  for (let week = startWeek; week <= endWeek; week++) {
+    try {
+      const weekMatchups = await new Promise<YahooMatchup[]>((resolve, reject) => {
+        yf.league.scoreboard(leagueKey, week, (err: any, data: any) => {
+          if (err) {
+            console.error(`Error fetching week ${week} scoreboard:`, err);
+            return resolve([]); // Continue even if one week fails
+          }
+
+          try {
+            const scoreboardData = data.league[1].scoreboard[0];
+            const matchupsData = scoreboardData.matchups;
+            const weekMatchups: YahooMatchup[] = [];
+
+            if (!matchupsData || matchupsData.count === 0) {
+              return resolve([]);
+            }
+
+            for (let i = 0; i < matchupsData.count; i++) {
+              const matchupData = matchupsData[i].matchup;
+              
+              if (!matchupData || !Array.isArray(matchupData)) {
+                continue;
+              }
+              
+              // Find the node containing matchup metadata (status, week, etc.)
+              const metadataNode = matchupData.find(node => node.status);
+              
+              // Find the node containing teams
+              const teamsNode = matchupData.find(node => node.teams);
+              
+              if (!teamsNode || !teamsNode.teams || teamsNode.teams.count < 2) {
+                continue;
+              }
+              
+              const teams = teamsNode.teams;
+              const matchupStatus = metadataNode?.status || 'unknown';
+              const isComplete = matchupStatus === 'postevent';
+              
+              // Parse team data following the pattern from fetchStandings
+              const team1Data = teams[0].team[0];
+              const team1Stats = teams[0].team[1];
+              const team2Data = teams[1].team[0];
+              const team2Stats = teams[1].team[1];
+              
+              weekMatchups.push({
+                week: week,
+                team1Key: team1Data[0]?.team_key || team1Data.team_key,
+                team2Key: team2Data[0]?.team_key || team2Data.team_key,
+                team1Score: team1Stats?.team_points?.total ? parseFloat(team1Stats.team_points.total) : undefined,
+                team2Score: team2Stats?.team_points?.total ? parseFloat(team2Stats.team_points.total) : undefined,
+                isComplete: isComplete,
+              });
+            }
+
+            resolve(weekMatchups);
+          } catch (parseError) {
+            console.error(`Error parsing week ${week} data:`, parseError);
+            resolve([]);
+          }
+        });
+      });
+
+      matchups.push(...weekMatchups);
+    } catch (error) {
+      console.error(`Failed to fetch week ${week}:`, error);
+      // Continue with other weeks
+    }
+  }
+
+  return matchups;
+}

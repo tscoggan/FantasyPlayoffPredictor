@@ -2,7 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import session from "express-session";
 import { storage } from "./storage";
-import { getYahooClient, setUserToken, fetchLeagueData, fetchStandings, fetchUserLeagues } from "./yahoo";
+import { getYahooClient, setUserToken, fetchLeagueData, fetchStandings, fetchUserLeagues, fetchLeagueSchedule } from "./yahoo";
 import { runPlayoffSimulation } from "./simulation";
 
 declare module "express-session" {
@@ -185,10 +185,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }))
       );
 
-      // Run simulation
+      // Fetch schedule for remaining weeks
+      console.log(`[Simulation] Fetching schedule from week ${leagueData.currentWeek + 1} to week 14`);
+      const schedule = await fetchLeagueSchedule(
+        yf, 
+        leagueKey, 
+        leagueData.currentWeek + 1, 
+        14 // Regular season end
+      );
+      console.log(`[Simulation] Found ${schedule.length} total matchups, ${schedule.filter(m => !m.isComplete).length} remaining`);
+
+      // Run simulation with actual schedule
       const simulationResult = runPlayoffSimulation(
         teams,
         leagueData.currentWeek,
+        schedule, // Pass actual remaining matchups
         14, // Regular season weeks
         leagueData.playoffTeams
       );

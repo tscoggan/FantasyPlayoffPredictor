@@ -1,5 +1,5 @@
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { TrendingUpIcon, TrendingDownIcon, MinusIcon, InfoIcon } from "lucide-react";
+import { InfoIcon } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
 
@@ -10,8 +10,6 @@ interface TeamProbabilityRowProps {
   wins: number;
   losses: number;
   playoffProbability: number;
-  trend: "up" | "down" | "stable";
-  trendValue: number;
   onViewScenarios?: () => void;
 }
 
@@ -22,21 +20,8 @@ export default function TeamProbabilityRow({
   wins,
   losses,
   playoffProbability,
-  trend,
-  trendValue,
   onViewScenarios
 }: TeamProbabilityRowProps) {
-  const getTrendIcon = () => {
-    if (trend === "up") return <TrendingUpIcon className="w-4 h-4 text-chart-2" />;
-    if (trend === "down") return <TrendingDownIcon className="w-4 h-4 text-destructive" />;
-    return <MinusIcon className="w-4 h-4 text-muted-foreground" />;
-  };
-
-  const getTrendColor = () => {
-    if (trend === "up") return "text-chart-2";
-    if (trend === "down") return "text-destructive";
-    return "text-muted-foreground";
-  };
 
   const getInitials = (name: string) => {
     return name
@@ -75,14 +60,11 @@ export default function TeamProbabilityRow({
         <Progress value={playoffProbability} className="h-2" />
       </div>
 
-      <div className="flex-shrink-0 text-right min-w-[100px]">
-        <div className="text-2xl font-bold font-mono" data-testid={`text-probability-${rank}`}>
+      <div className="flex-shrink-0 text-center min-w-[100px]">
+        <div className="text-2xl font-bold font-mono text-primary" data-testid={`text-probability-${rank}`}>
           {playoffProbability.toFixed(1)}%
         </div>
-        <div className={`text-xs flex items-center justify-end gap-1 ${getTrendColor()}`}>
-          {getTrendIcon()}
-          <span>{trend !== "stable" ? `${trendValue.toFixed(1)}%` : "—"}</span>
-        </div>
+        <div className="text-xs text-muted-foreground">Playoff Odds</div>
       </div>
 
       {onViewScenarios && (

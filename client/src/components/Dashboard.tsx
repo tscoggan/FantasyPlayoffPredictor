@@ -76,8 +76,6 @@ export default function Dashboard({ leagueKey }: DashboardProps) {
       wins: prob.wins,
       losses: prob.losses,
       probability: prob.playoffProbability,
-      trend: "stable" as const, //todo: remove mock functionality - calculate from historical data
-      trendValue: 0, //todo: remove mock functionality
       pointsFor: prob.pointsFor,
       pointsAgainst: prob.pointsAgainst,
       teamKey: prob.teamKey,
@@ -135,8 +133,6 @@ export default function Dashboard({ leagueKey }: DashboardProps) {
                 wins={team.wins}
                 losses={team.losses}
                 playoffProbability={team.probability}
-                trend={team.trend}
-                trendValue={team.trendValue}
                 onViewScenarios={() => handleViewScenarios(team.teamKey)}
               />
             ))}
