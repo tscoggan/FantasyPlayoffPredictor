@@ -1,6 +1,10 @@
 import TeamProbabilityRow from '../TeamProbabilityRow';
 
 export default function TeamProbabilityRowExample() {
+  const handleViewScenarios = () => {
+    console.log("View scenarios clicked");
+  };
+
   return (
     <div className="p-6 space-y-3">
       <TeamProbabilityRow
@@ -12,6 +16,7 @@ export default function TeamProbabilityRowExample() {
         playoffProbability={98.7}
         trend="up"
         trendValue={2.3}
+        onViewScenarios={handleViewScenarios}
       />
       <TeamProbabilityRow
         rank={2}
@@ -22,6 +27,7 @@ export default function TeamProbabilityRowExample() {
         playoffProbability={92.4}
         trend="stable"
         trendValue={0}
+        onViewScenarios={handleViewScenarios}
       />
       <TeamProbabilityRow
         rank={7}
@@ -32,6 +38,7 @@ export default function TeamProbabilityRowExample() {
         playoffProbability={45.2}
         trend="down"
         trendValue={8.1}
+        onViewScenarios={handleViewScenarios}
       />
     </div>
   );

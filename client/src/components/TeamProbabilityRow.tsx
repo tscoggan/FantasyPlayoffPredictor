@@ -1,6 +1,7 @@
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { TrendingUpIcon, TrendingDownIcon, MinusIcon } from "lucide-react";
+import { TrendingUpIcon, TrendingDownIcon, MinusIcon, InfoIcon } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
+import { Button } from "@/components/ui/button";
 
 interface TeamProbabilityRowProps {
   rank: number;
@@ -11,6 +12,7 @@ interface TeamProbabilityRowProps {
   playoffProbability: number;
   trend: "up" | "down" | "stable";
   trendValue: number;
+  onViewScenarios?: () => void;
 }
 
 export default function TeamProbabilityRow({
@@ -21,7 +23,8 @@ export default function TeamProbabilityRow({
   losses,
   playoffProbability,
   trend,
-  trendValue
+  trendValue,
+  onViewScenarios
 }: TeamProbabilityRowProps) {
   const getTrendIcon = () => {
     if (trend === "up") return <TrendingUpIcon className="w-4 h-4 text-chart-2" />;
@@ -81,6 +84,20 @@ export default function TeamProbabilityRow({
           <span>{trend !== "stable" ? `${trendValue.toFixed(1)}%` : "—"}</span>
         </div>
       </div>
+
+      {onViewScenarios && (
+        <div className="flex-shrink-0">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={onViewScenarios}
+            data-testid={`button-scenarios-${rank}`}
+          >
+            <InfoIcon className="w-4 h-4 mr-2" />
+            Scenarios
+          </Button>
+        </div>
+      )}
     </div>
   );
 }
