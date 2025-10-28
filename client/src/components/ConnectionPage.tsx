@@ -1,10 +1,11 @@
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { TrophyIcon, ChartBarIcon, CalendarIcon } from "lucide-react";
+import { initiateYahooAuth } from "@/lib/api";
 
 export default function ConnectionPage() {
   const handleConnect = () => {
-    console.log("Connect to Yahoo Fantasy Football triggered");
+    initiateYahooAuth();
   };
 
   return (
